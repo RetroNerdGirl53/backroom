@@ -32,6 +32,7 @@ class Counter:
         self.flows = _load_flows(catalog.data_dir, self.catalog.warnings)
         self.intents = IntentIndex(self.embedder, self.flows)
         self.runner: Runner | None = None
+        self.database = "dbf"
         self._lock = threading.Lock()
         self._last_query = ""
 
@@ -59,6 +60,7 @@ class Counter:
             "flows": [{"name": flow.name, "title": flow.title} for flow in self.flows],
             "warnings": list(self.catalog.warnings),
             "read_only": True,
+            "database": self.database,
             "version": __version__,
             "files": [
                 {"name": name, "score": score, "fields": fields}

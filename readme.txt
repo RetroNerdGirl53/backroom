@@ -1,4 +1,4 @@
-BACKROOM 0.9.0
+BACKROOM 0.9.1
 Read-only counter for a FoxPro, Clipper, or dBase shop inventory
 ================================================================
 
@@ -19,9 +19,10 @@ and receiving notes are saved in a separate log, not in the shop file.
 - A folder of .DBF files, or the built-in sample shop
 - A web browser on the same computer
 
-Backroom listens on 127.0.0.1 only. Another machine on the network cannot
-open it unless you pass --host yourself. One person at a time. Do not run
-two counters against the same folder.
+On one computer, Backroom listens on 127.0.0.1 only. A shop that wants
+several counters runs one PC as the server and the others as clients.
+Section 18 explains that. One person at a time on each screen. Do not run
+two counters against the same folder on one PC.
 
 
 2. INSTALL
@@ -57,7 +58,7 @@ demo writes ./demo-shop:
 
 serve opens the counter. If demo-shop does not exist yet, serve creates it.
 
-    Backroom 0.9.0  http://127.0.0.1:8471  (ngram-hash-384)
+    Backroom 0.9.1  http://127.0.0.1:8471  (ngram-hash-384)
 
 Open that address in a browser. Leave the terminal running. Ctrl+C stops
 the counter. Stopping it does not touch the .DBF files.
@@ -483,7 +484,9 @@ match, embed, and spelling.
   in the footer warning, and they stay deleted in the shop file.
 - It will not repair a file that was cut off. It reads the intact records,
   sets truncated, and warns you.
-- It will not serve the public internet. The default bind is localhost.
+- It will not serve the public internet. One computer listens on localhost.
+  The server role listens for other counters on the shop network. Do not
+  forward that port to the internet.
 - It will not run two operators in one session. A second browser shares
   the same flow. Do not count on two screens at once.
 - It will not post a cycle count back into FoxPro. The log is a note.
@@ -493,13 +496,23 @@ match, embed, and spelling.
 --------------------------
 
     backroom --version
-        Print 0.9.0.
+        Print 0.9.1.
 
     backroom demo [--dir DIRECTORY]
         Write the sample hardware shop. Default directory: ./demo-shop.
 
+    backroom
+    backroom start
+        Start this computer the way it was set up. The first time, ask
+        whether it is the only counter, the server, or a client. See
+        section 18.
+
+    backroom setup
+        Ask that question again and save the new answer.
+
     backroom serve [--dir DIRECTORY] [--host ADDRESS] [--port PORT]
-        Open the counter. Creates the sample shop if DIRECTORY is missing.
+        Open the counter on this computer only. Creates the sample shop
+        if DIRECTORY is missing. Skips the question in section 18.
 
     backroom inspect --dir DIRECTORY
         Print shop name, chosen file, columns, row counts, model, flows,
@@ -530,7 +543,13 @@ Shop folder, after you have used a flow or a count:
     backroom.json         optional, only if you wrote it
     flows/*.flow          optional shop flows
     .backroom/journal.sqlite
-                          the count log, when the folder is writable
+                          the count log, when this computer runs alone
+    .backroom/shop.sqlite the shared SQLite database on the server PC:
+                          the stock list copied from the DBF, and the
+                          count log
+    machine.json          this computer's choice (only counter, server,
+                          or client). Linux: ~/.config/backroom/machine.json
+                          Windows: %USERPROFILE%\.config\backroom\machine.json
 
 
 15. TROUBLESHOOTING
@@ -569,8 +588,13 @@ A flow you wrote does not appear.
     must be the flow header. The footer quotes the line that failed.
 
 The browser says it cannot connect.
-    serve must still be running in the terminal. Use the host and port it
-    printed. Another program may already hold 8471. Pass --port 8472.
+    The program must still be running in the terminal. Use the address it
+    printed. Another program may already hold 8471.
+
+"Cannot reach the shop server."
+    This computer is a client and the server PC is not answering. On the
+    server PC, run backroom and leave that window open. Check the address
+    saved by setup. Both computers need to be on the same shop network.
 
 Search feels wrong on a paraphrase.
     The built-in model needs shared words or a lexicon entry. Add the
@@ -597,7 +621,80 @@ To run only the timing check and print the numbers:
 17. VERSION
 -----------
 
-0.9.0 is a pre-release. The shop file is read-only, the command line and
+0.9.1 is a pre-release. The shop file is read-only, the command line and
 the three built-in flows work, and the screen has been exercised against
 the sample hardware shop: browse, a misspelled search, low stock, a cycle
-count, and the count log.
+count, and the count log. One computer still runs alone. A shop can also
+name one PC the server and open client counters on the others.
+
+
+19. DOS AND EARLY WINDOWS
+-------------------------
+
+FoxPro, Clipper, and dBase still run on machines that cannot install
+Python 3. The counter for those machines is legacy/BACKROOM.EXE.
+
+Copy BACKROOM.EXE and CWSDPMI.EXE into the shop folder and, from the
+DOS prompt, run BACKROOM. That covers:
+
+    MS-DOS 5 or later on a 386 or newer
+    Windows 3.1, from its DOS prompt
+    Windows 95, 98, and ME, from the DOS prompt
+    Windows NT, 2000, and 32-bit XP, from the DOS prompt
+
+Plain DOS needs CWSDPMI.EXE in that same folder. Windows 3.1 in enhanced
+mode, and Windows 95/98/ME, already provide that service in a DOS session.
+
+The browse is text. Search, low stock, prices, and count LAG-14-2 4 work.
+Counts go to BACKROOM.LOG. The .DBF is not modified. Settings can live in
+the same backroom.json the Python counter uses, or in an 8.3 file named
+BACKROOM.CFG. The build notes are legacy/BUILD.TXT.
+
+The Python counter remains the one with the browser screen, flows, and
+the server that other new PCs connect to.
+
+
+18. ONE SHOP, SEVERAL COUNTERS
+------------------------------
+
+This is optional. A shop with one counter skips it and runs:
+
+    backroom serve
+
+The first time you run backroom with no extra words, it asks which job
+this computer has:
+
+    1  This computer only
+    2  Server
+    3  Client
+
+The answer is saved in machine.json. The next start reads that file and
+starts the same way. Run backroom setup to answer again.
+
+This computer only
+    Same counter as backroom serve. It reads the .DBF on this PC. The
+    count log is .backroom/journal.sqlite in the shop folder. Other
+    computers are not connected.
+
+Server
+    This PC has the shop folder. On startup Backroom reads the .DBF and
+    copies the stock list into .backroom/shop.sqlite. The count log lives
+    in that same file. The .DBF is still not written. SQLite is a file
+    Backroom already uses. There is no PostgreSQL install and no database
+    password.
+
+    Leave the window open. It prints two addresses. On this PC, open the
+    localhost one. On the other counters, type the shop-network address
+    when setup asks for the server. Example: 192.168.1.20
+
+    Restart the server after FoxPro changes the .DBF. The copy refreshes
+    when the server starts. Counts already in the log stay.
+
+Client
+    This PC does not need the .DBF files. Setup asks for the server
+    address. After that, run backroom and open http://127.0.0.1:8471
+    The screen is the same browse. Searches and counts go to the server
+    PC and land in shop.sqlite there.
+
+    If the server window is closed, the client says it cannot reach the
+    shop server.

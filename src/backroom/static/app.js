@@ -82,12 +82,14 @@ async function loadStatus() {
   document.getElementById("shop").textContent = body.shop_name || "BACKROOM";
   document.title = `${body.shop_name || "Backroom"} — Backroom`;
   const bits = [`${body.file}`, `${body.records} stock rows`, body.model];
+  if (body.database === "sqlite") bits.push("shared database");
   if (body.low_stock) bits.push(`${body.low_stock} at or under ${body.low_stock_at}`);
   document.getElementById("filemeta").textContent = bits.join("  ·  ");
   const warn = (body.warnings || []).join(" ");
-  document.getElementById("status").textContent = warn
-    ? `Read-only. The shop DBF is not modified. ${warn}`
+  const base = body.database === "sqlite"
+    ? "Read-only. The shop DBF is not modified. Counts are in the shared database on the server PC."
     : "Read-only. The shop DBF is not modified.";
+  document.getElementById("status").textContent = warn ? `${base} ${warn}` : base;
 }
 
 async function send(text, page, clear) {

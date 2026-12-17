@@ -1,0 +1,74 @@
+BACKROOM ON DOS AND EARLY WINDOWS
+===================================
+
+This folder is the counter for a PC that runs FoxPro, Clipper, or dBase
+and cannot run Python 3.
+
+Copy these two files into the folder that already holds the .DBF files:
+
+    BACKROOM.EXE
+    CWSDPMI.EXE
+
+CWSDPMI.EXE is the DPMI host the program needs on plain DOS. It is
+Copyright (C) 1995-2010 Charles W Sandmann and is free software under
+the GNU GPL. The copy in this folder is unmodified. Source and updates:
+
+    https://github.com/jayschwa/cwsdpmi
+
+Windows 3.1 (enhanced mode) and Windows 95/98/ME already provide DPMI
+in a DOS session, so CWSDPMI.EXE can stay in the folder unused.
+
+
+WHERE IT RUNS
+-------------
+
+- MS-DOS 5 or later, on a 386 or newer, with CWSDPMI.EXE beside the
+  program
+- Windows 3.1, from the DOS prompt
+- Windows 95, 98, and ME, from the DOS prompt
+- Windows NT, 2000, and 32-bit XP, from the DOS prompt
+
+Start it from the shop folder:
+
+    BACKROOM
+
+The screen is a text browse. Type a stock number, a description, or a
+short sentence. Counts are appended to BACKROOM.LOG. The .DBF is not
+modified.
+
+A shop that uses 8.3 names can put the settings in BACKROOM.CFG instead
+of backroom.json:
+
+    shop=Main Street Hardware
+    file=HARDWARE.DBF
+    low=5
+
+file= is optional. Without it, Backroom picks the inventory table the
+same way the Python counter does.
+
+
+COMMANDS
+--------
+
+    lag skrew
+    hex bolts under $1
+    running low
+    count LAG-14-2 4
+    log
+    n
+    p
+    b
+    help
+    quit
+
+
+BUILDING AGAIN
+--------------
+
+The source is backroom.c. On a current PC:
+
+    make linux
+    make dos DJGPP=/path/to/i586-pc-msdosdjgpp-gcc
+
+The DOS compiler is DJGPP, a 32-bit DOS target. The checked-in
+BACKROOM.EXE was built with that compiler.

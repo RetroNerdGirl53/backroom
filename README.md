@@ -1,4 +1,4 @@
-# Backroom 0.9.0
+# Backroom 0.9.1
 
 Backroom is a counter for a shop that still keeps inventory in a FoxPro, Clipper, or dBase file on one PC. It reads the `.DBF` files in place. It does not write them.
 
@@ -26,6 +26,14 @@ Try:
 - `start cycle count`
 
 Point it at a real shop folder with `backroom serve --dir /path/to/the/dbf/folder`.
+
+## Several counters
+
+`backroom` with no subcommand asks once how this computer is used: this PC only, the server, or a client. The answer is saved and reused.
+
+The server PC reads the `.DBF` and shares a SQLite file, `.backroom/shop.sqlite`. Clients open the same browse at `http://127.0.0.1:8471` and talk to that server. No separate database program is installed. `backroom serve` still runs this computer alone and skips the question. `backroom setup` asks again.
+
+A PC that runs FoxPro, Clipper, or dBase and cannot run Python 3 uses `legacy/BACKROOM.EXE` from the DOS prompt. That covers DOS, Windows 3.1, and Windows 95/98/ME. See `legacy/BUILD.TXT`.
 
 If the inventory file is not obvious, add `backroom.json` next to the DBFs:
 
