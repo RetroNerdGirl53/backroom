@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.backroom/
+demo-shop/
+*.egg-info/
+.pytest_cache/
+dist/
+build/

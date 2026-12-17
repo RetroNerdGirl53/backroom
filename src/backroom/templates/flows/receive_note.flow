@@ -1,0 +1,8 @@
+flow receive_note "Receiving note"
+  say "This note stays in Backroom. FoxPro still has the old quantity."
+  ask sku "Stock number that arrived"
+  find sku
+  show
+  ask note "What arrived?"
+  save receive
+  say "Note saved."

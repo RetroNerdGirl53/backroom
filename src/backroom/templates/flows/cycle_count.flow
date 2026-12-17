@@ -1,0 +1,8 @@
+flow cycle_count "Cycle count"
+  say "Count the shelf. The shop file will not be changed."
+  ask sku "Scan or type a stock number"
+  find sku
+  show
+  ask counted "Quantity you counted" numeric
+  save count
+  say "Count saved in the Backroom log."

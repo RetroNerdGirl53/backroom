@@ -1,0 +1,5 @@
+flow price_check "Price check"
+  ask query "What is the customer asking about?"
+  find query
+  show
+  say "Read the price from the item. Nothing was written to the shop file."
