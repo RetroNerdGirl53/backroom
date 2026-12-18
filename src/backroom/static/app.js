@@ -50,6 +50,18 @@ function qtyClass(value, limit) {
   return "qty num ok";
 }
 
+function forecastOut(hit) {
+  if (hit.forecast_out_days === null || hit.forecast_out_days === undefined) return "";
+  const days = Number(hit.forecast_out_days);
+  if (days <= 0) return "OUT now";
+  return `out in ${Math.round(days)}d`;
+}
+
+function forecastSales(hit) {
+  if (hit.forecast_sales_7 === null || hit.forecast_sales_7 === undefined) return "";
+  return Number(hit.forecast_sales_7).toFixed(1);
+}
+
 function buildKeys() {
   keysEl.replaceChildren();
   for (const [key, label, command] of KEYS) {
@@ -68,6 +80,8 @@ function colhead() {
     ["Description", "desc"],
     ["Bin", "bin"],
     ["On hand", "num"],
+    ["Out", "num"],
+    ["Sales7", "num"],
     ["Price", "num"],
     ["Match", "num match"],
   ]) {
@@ -84,6 +98,7 @@ async function loadStatus() {
   const bits = [`${body.file}`, `${body.records} stock rows`, body.model];
   if (body.database === "sqlite") bits.push("shared database");
   if (body.low_stock) bits.push(`${body.low_stock} at or under ${body.low_stock_at}`);
+  if (body.forecast_ready) bits.push("ML forecasts on");
   document.getElementById("filemeta").textContent = bits.join("  ·  ");
   const warn = (body.warnings || []).join(" ");
   const base = body.database === "sqlite"
@@ -157,6 +172,8 @@ function render(body) {
         el("span", "desc", hit.description),
         el("span", "bin", hit.bin || ""),
         el("span", qtyClass(hit.qty, limit), qtyText(hit.qty)),
+        el("span", "num", forecastOut(hit)),
+        el("span", "num", forecastSales(hit)),
         el("span", "num", money(hit.price)),
         el("span", "num match", hit.score ? String(Math.round(hit.score)) : ""),
       );
@@ -214,6 +231,8 @@ function showDetail(hit, body) {
     ["SKU", hit.sku],
     ["Description", hit.description],
     ["On hand", qtyText(hit.qty)],
+    ["Forecast out", forecastOut(hit)],
+    ["Forecast sales (7d)", forecastSales(hit)],
     ["Price", money(hit.price)],
     ["Cost", money(hit.cost)],
     ["Bin", hit.bin],

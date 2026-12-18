@@ -1,0 +1,89 @@
+BACKROOM 1.0
+Bring a FoxPro, Clipper, or dBase shop into a modern counter
+===========================================================
+
+Your stock still lives in the old program's .DBF files. Backroom copies
+that inventory into a SQLite database on a current PC, then opens a
+terminal counter (Textual) that feels like the old browse and searches
+like a modern one.
+
+The original .DBF is never written. Counts land in the SQLite shop
+database. Someone can still key a count into FoxPro later if that remains
+the book of record.
+
+
+WHO IT IS FOR
+-------------
+
+A shop that still depends on FoxPro, Clipper, or dBase for inventory, and
+wants a usable counter on a modern computer without replacing the old
+system overnight.
+
+
+WHAT YOU GET
+------------
+
+- Import: one command turns the shop folder into .backroom/shop.sqlite
+- Terminal counter: stock list, misspelled search, price filters, low
+  stock, and short programmable steps (cycle count, price check,
+  receiving)
+- ML forecasts (F7): readiness notice, Build model (schedule after hours),
+  XGBoost demand model. Browse shows forecasted stock-out and next-7-day
+  sales once trained. Sample shops seed synthetic sales history
+- Optional browser counter on the same SQLite database
+- Optional shop server so other modern PCs open the same database
+
+
+WHAT THE OLD PROGRAM STILL OWNS
+-------------------------------
+
+The .DBF itself. Packing, deleting, and posting counts back into FoxPro
+stay there until you choose otherwise. Backroom's job is to lift the data
+forward and give you a counter that can live beside that file.
+
+
+TRY IT
+------
+
+On the computer where you unpacked Backroom:
+
+    start-backroom.bat          Windows
+    ./start-backroom.sh         Linux and macOS
+
+That installs once, writes the sample shop, imports it into SQLite, and
+opens the terminal counter. Try:
+
+    lag skrew
+    hex bolts under $1
+    what should i reorder
+    start cycle count
+
+For a real shop folder:
+
+    start-backroom.bat D:\SHOP\DATA
+
+Or:
+
+    backroom import --dir D:\SHOP\DATA
+    backroom open --dir D:\SHOP\DATA
+
+
+PRICE
+-----
+
+149 US dollars, once, for one shop. That covers the computer that holds
+the SQLite shop database and the counters that open it.
+
+The sample is free. Daily use in the business is the paid license.
+The license is the file named LICENSE.
+
+
+BUY
+---
+
+Write to the publisher through:
+
+    https://github.com/RetroNerdGirl53/backroom
+
+Say the shop name and which program still holds the inventory (FoxPro,
+Clipper, or dBase).

@@ -1,15 +1,15 @@
-BACKROOM 0.9.1
+BACKROOM 1.0.0
 Read-only counter for a FoxPro, Clipper, or dBase shop inventory
 ================================================================
 
-Backroom sits beside the inventory program a shop already runs on one PC.
-It reads the .DBF files in that folder. It does not change them. Quantities,
-prices, and deleted flags stay exactly as FoxPro, Clipper, or dBase left them.
+Backroom lifts the inventory out of a FoxPro, Clipper, or dBase folder into
+a SQLite shop database. The .DBF files are read and left unchanged. The
+counter then runs on that SQLite copy.
 
-The screen is a browse window: a stock list, the record you are on, a side
-panel for the selected item, a command line, and function keys. You can type
-a stock number, a misspelled description, or a plain sentence. Cycle counts
-and receiving notes are saved in a separate log, not in the shop file.
+The default screen is a terminal browse (Textual): a stock list, the record
+you are on, a side panel, a command line, and function keys. You can type a
+stock number, a misspelled description, or a plain sentence. Cycle counts
+and receiving notes are saved in the SQLite database, not in the shop file.
 
 
 1. WHAT YOU NEED
@@ -46,8 +46,9 @@ If you would rather not install it:
 3. START THE SAMPLE SHOP
 ------------------------
 
+    ./start-backroom.sh
     backroom demo
-    backroom serve
+    backroom open --dir demo-shop --import
 
 demo writes ./demo-shop:
 
@@ -56,9 +57,12 @@ demo writes ./demo-shop:
     VENDOR.DBF       vendors, ignored as the stock file
     backroom.json    shop name and low-stock line
 
-serve opens the counter. If demo-shop does not exist yet, serve creates it.
+open imports the folder into .backroom/shop.sqlite and starts the terminal
+counter. For the browser screen on the same database:
 
-    Backroom 0.9.1  http://127.0.0.1:8471  (ngram-hash-384)
+    backroom open --dir demo-shop --web
+
+    Backroom 1.0.0  http://127.0.0.1:8471  (ngram-hash-384)
 
 Open that address in a browser. Leave the terminal running. Ctrl+C stops
 the counter. Stopping it does not touch the .DBF files.
@@ -85,11 +89,13 @@ HARDWARE.DBF, CUSTOMER.DBF, and VENDOR.DBF.
 Copy nothing. Point Backroom at the folder that already holds the .DBF files.
 
     backroom inspect --dir D:\SHOP\DATA
-    backroom serve --dir D:\SHOP\DATA
+    backroom import --dir D:\SHOP\DATA
+    backroom open --dir D:\SHOP\DATA
 
 inspect prints which file was chosen, the columns it mapped, how many rows
 are live, how many deleted rows were skipped, the low-stock count, and any
-warnings. Read that before you trust the screen.
+warnings. Read that before you trust the screen. import writes the SQLite
+shop database. open starts the terminal counter on that database.
 
 If several .DBF files sit in the folder, Backroom scores them. A file with a
 stock number, a description, a quantity, and a price wins. Customer and
@@ -169,7 +175,12 @@ Footer
     F4            Start cycle count.
     F5            Start price check.
     F6            Start receiving note.
+    F7            ML forecasts: readiness, Build model, stock-out charts.
     F8            Open the count log.
+
+Once a model is trained (F7 Build model, or `backroom train --dir <shop>`),
+the browse list shows forecasted stock-out and next-7-day sales next to
+each item. Charts stay on F7.
 
 While a flow is asking you to pick from several rows, Enter on an empty
 command line, or a double-click, sends the number of the highlighted row.
@@ -496,12 +507,19 @@ match, embed, and spelling.
 --------------------------
 
     backroom --version
-        Print 0.9.1.
+        Print 1.0.0.
 
     backroom demo [--dir DIRECTORY]
         Write the sample hardware shop. Default directory: ./demo-shop.
 
     backroom
+    backroom open [--dir DIRECTORY] [--db FILE] [--import] [--web]
+        Import the shop into SQLite if needed, then open the terminal
+        counter. --web opens the browser counter on the same database.
+
+    backroom import --dir DIRECTORY [--db FILE]
+        Copy the inventory DBF into .backroom/shop.sqlite (or FILE).
+
     backroom start
         Start this computer the way it was set up. The first time, ask
         whether it is the only counter, the server, or a client. See
@@ -511,8 +529,7 @@ match, embed, and spelling.
         Ask that question again and save the new answer.
 
     backroom serve [--dir DIRECTORY] [--host ADDRESS] [--port PORT]
-        Open the counter on this computer only. Creates the sample shop
-        if DIRECTORY is missing. Skips the question in section 18.
+        Import if needed, then open the browser counter.
 
     backroom inspect --dir DIRECTORY
         Print shop name, chosen file, columns, row counts, model, flows,
@@ -621,37 +638,23 @@ To run only the timing check and print the numbers:
 17. VERSION
 -----------
 
-0.9.1 is a pre-release. The shop file is read-only, the command line and
-the three built-in flows work, and the screen has been exercised against
-the sample hardware shop: browse, a misspelled search, low stock, a cycle
-count, and the count log. One computer still runs alone. A shop can also
-name one PC the server and open client counters on the others.
+1.0.0 is the version offered to a shop. Import copies the inventory into
+SQLite. The terminal counter is the default screen. Search, low stock,
+the three built-in flows, and the count log work on the sample hardware
+shop. One computer can run alone. A shop can also name one PC the server
+and open client counters on the others.
+
+A shop owner starts with start-backroom.bat or start-backroom.sh.
+The offer and the price are in offer.txt. The license is LICENSE.
 
 
-19. DOS AND EARLY WINDOWS
--------------------------
+19. SOURCE FILES ON OLD SYSTEMS
+-------------------------------
 
-FoxPro, Clipper, and dBase still run on machines that cannot install
-Python 3. The counter for those machines is legacy/BACKROOM.EXE.
-
-Copy BACKROOM.EXE and CWSDPMI.EXE into the shop folder and, from the
-DOS prompt, run BACKROOM. That covers:
-
-    MS-DOS 5 or later on a 386 or newer
-    Windows 3.1, from its DOS prompt
-    Windows 95, 98, and ME, from the DOS prompt
-    Windows NT, 2000, and 32-bit XP, from the DOS prompt
-
-Plain DOS needs CWSDPMI.EXE in that same folder. Windows 3.1 in enhanced
-mode, and Windows 95/98/ME, already provide that service in a DOS session.
-
-The browse is text. Search, low stock, prices, and count LAG-14-2 4 work.
-Counts go to BACKROOM.LOG. The .DBF is not modified. Settings can live in
-the same backroom.json the Python counter uses, or in an 8.3 file named
-BACKROOM.CFG. The build notes are legacy/BUILD.TXT.
-
-The Python counter remains the one with the browser screen, flows, and
-the server that other new PCs connect to.
+The product path is: copy the .DBF folder onto a modern PC (or reach it
+over a share), run backroom import, then backroom open. The old program
+can keep running on its own machine. Backroom does not need to install
+on DOS.
 
 
 18. ONE SHOP, SEVERAL COUNTERS
@@ -659,10 +662,10 @@ the server that other new PCs connect to.
 
 This is optional. A shop with one counter skips it and runs:
 
-    backroom serve
+    backroom open --dir D:\SHOP\DATA
 
-The first time you run backroom with no extra words, it asks which job
-this computer has:
+The first time you run backroom start, it asks which job this computer
+has:
 
     1  This computer only
     2  Server
@@ -672,29 +675,14 @@ The answer is saved in machine.json. The next start reads that file and
 starts the same way. Run backroom setup to answer again.
 
 This computer only
-    Same counter as backroom serve. It reads the .DBF on this PC. The
-    count log is .backroom/journal.sqlite in the shop folder. Other
-    computers are not connected.
+    Imports the shop into SQLite if needed, then opens the terminal
+    counter on this PC.
 
 Server
-    This PC has the shop folder. On startup Backroom reads the .DBF and
-    copies the stock list into .backroom/shop.sqlite. The count log lives
-    in that same file. The .DBF is still not written. SQLite is a file
-    Backroom already uses. There is no PostgreSQL install and no database
-    password.
-
-    Leave the window open. It prints two addresses. On this PC, open the
-    localhost one. On the other counters, type the shop-network address
-    when setup asks for the server. Example: 192.168.1.20
-
-    Restart the server after FoxPro changes the .DBF. The copy refreshes
-    when the server starts. Counts already in the log stay.
+    This PC has the shop folder. On startup Backroom imports the .DBF
+    into .backroom/shop.sqlite and serves the browser counter to the
+    shop network. The .DBF is still not written.
 
 Client
-    This PC does not need the .DBF files. Setup asks for the server
-    address. After that, run backroom and open http://127.0.0.1:8471
-    The screen is the same browse. Searches and counts go to the server
-    PC and land in shop.sqlite there.
-
-    If the server window is closed, the client says it cannot reach the
-    shop server.
+    This PC opens a browser counter that talks to the server PC. Searches
+    and counts land in shop.sqlite there.

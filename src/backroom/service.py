@@ -19,7 +19,7 @@ HELP = (
     "Ask in a sentence. Examples: hex bolt, lag screws under $1, running low, "
     "how much is the garden hose, start cycle count. "
     "F1 help, F3 low stock, F4 cycle count, F5 price check, F8 count log, Esc clears. "
-    "Cycle counts are saved beside the shop file. The DBF is not modified."
+    "Counts are saved in the SQLite shop database. The original DBF is not modified."
 )
 
 
@@ -35,18 +35,61 @@ class Counter:
         self.database = "dbf"
         self._lock = threading.Lock()
         self._last_query = ""
+        self._forecast_by_sku: dict[str, dict[str, object]] = {}
 
     @classmethod
     def open(cls, data_dir: Path, embedder: Embedder | None = None) -> Counter:
+        from backroom.shopdb import load_shop, shop_db_path
+
+        data_dir = Path(data_dir)
+        database = shop_db_path(data_dir)
+        if database.is_file():
+            return cls.open_sqlite(database, embedder=embedder)
         config = load_config(data_dir)
         catalog = load_catalog(data_dir, config)
         return cls(catalog, embedder=embedder)
 
+    @classmethod
+    def open_sqlite(cls, path: Path, embedder: Embedder | None = None) -> Counter:
+        from backroom.shopdb import load_shop
+
+        catalog = load_shop(Path(path))
+        counter = cls(catalog, embedder=embedder, journal=Journal(Path(path)))
+        counter.database = "sqlite"
+        counter.refresh_forecasts()
+        return counter
+
     def close(self) -> None:
         self.journal.close()
 
+    def refresh_forecasts(self) -> None:
+        """Reload cached stock-out / sales forecast badges from SQLite."""
+
+        self._forecast_by_sku = {}
+        if self.database != "sqlite":
+            return
+        try:
+            from backroom.forecast import load_forecast_status, model_ready
+
+            path = self.journal.path
+            if not model_ready(path):
+                return
+            for sku, row in load_forecast_status(path).items():
+                self._forecast_by_sku[sku] = {
+                    "days_to_stockout": row.days_to_stockout,
+                    "stockout_date": row.stockout_date,
+                    "sales_next_7": row.sales_next_7,
+                    "sales_next_14": row.sales_next_14,
+                    "daily_demand": row.daily_demand,
+                    "method": row.method,
+                    "confidence": row.confidence,
+                }
+        except Exception:
+            self._forecast_by_sku = {}
+
     def status(self) -> dict[str, object]:
         low = self._low_count()
+        forecast_ready = bool(self._forecast_by_sku)
         return {
             "shop_name": self.catalog.config.shop_name,
             "file": Path(self.catalog.table.path).name,
@@ -62,6 +105,7 @@ class Counter:
             "read_only": True,
             "database": self.database,
             "version": __version__,
+            "forecast_ready": forecast_ready,
             "files": [
                 {"name": name, "score": score, "fields": fields}
                 for name, score, fields in self.catalog.scores
@@ -195,7 +239,7 @@ class Counter:
             pages = 1
             total = len(hits)
             page = 0
-        selected = _hit_json(hits[0]) if hits else None
+        selected = self._hit_json(hits[0]) if hits else None
         return {
             "mode": mode,
             "message": message,
@@ -206,12 +250,24 @@ class Counter:
             "page": page,
             "pages": pages,
             "total": total,
-            "hits": [_hit_json(hit) for hit in hits],
+            "hits": [self._hit_json(hit) for hit in hits],
             "detail": selected,
             "flow": flow,
             "journal": self.journal.recent() if mode in {"journal", "flow"} else None,
             "low_stock_at": self.catalog.config.low_stock_at,
+            "forecast_ready": bool(self._forecast_by_sku),
         }
+
+    def _hit_json(self, hit: Hit) -> dict[str, object]:
+        payload = _hit_json(hit)
+        forecast = self._forecast_by_sku.get(hit.item.sku)
+        if forecast:
+            payload["forecast_out_days"] = forecast.get("days_to_stockout")
+            payload["forecast_out_date"] = forecast.get("stockout_date")
+            payload["forecast_sales_7"] = forecast.get("sales_next_7")
+            payload["forecast_sales_14"] = forecast.get("sales_next_14")
+            payload["forecast_method"] = forecast.get("method")
+        return payload
 
     def _low_count(self) -> int:
         if self.catalog.columns.get("qty") is None:

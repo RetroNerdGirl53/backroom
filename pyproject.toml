@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "backroom"
-version = "0.9.1"
+version = "1.0.0"
 description = "Read-only counter for FoxPro, Clipper, and dBase shop inventory."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26"]
+dependencies = ["numpy>=1.26", "textual>=0.80", "xgboost>=2.0"]
 
 [project.scripts]
 backroom = "backroom.__main__:main"

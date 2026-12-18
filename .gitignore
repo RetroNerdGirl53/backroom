@@ -7,3 +7,5 @@ demo-shop/
 .pytest_cache/
 dist/
 build/
+src/backroom/backroom.zip
+legacy/BACKROOM.exe

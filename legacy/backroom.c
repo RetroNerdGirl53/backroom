@@ -1211,7 +1211,7 @@ static void handle(char *line) {
 int main(int argc, char **argv) {
     char line[160];
     const char *arg = argc > 1 ? argv[1] : ".";
-    printf("Backroom 0.9.1\n");
+    printf("Backroom 1.0.0\n");
     printf("Read-only counter. The shop DBF is not modified.\n");
     if (!choose_shop(arg) || !load_dbf(g_shop.path)) return 1;
     qsort(g_items, (size_t)g_count, sizeof g_items[0], cmp_sku);

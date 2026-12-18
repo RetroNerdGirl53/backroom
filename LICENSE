@@ -1,0 +1,37 @@
+BACKROOM LICENSE
+Version 1.0, 17 December 2026
+
+Copyright 2026 Chloe Stratton
+
+1. Try it
+
+You may install Backroom and try it, including on a copy of a real shop
+folder, to decide whether it fits. The sample shop is free to run.
+
+2. Daily use in a business
+
+A shop that uses Backroom in its daily work needs a paid license for that
+shop. One license covers one shop: the computer that holds the SQLite
+shop database, and the counters that open it.
+
+The asking price for version 1.0 is 149 US dollars, once, for one shop.
+That price can be changed by the publisher before you pay. Paying that
+price, or another price you and the publisher agree, is the license.
+
+3. What you do not receive
+
+This license does not let you sell Backroom, rent it, or present it as
+your own product. It does not transfer the shop's .DBF files. Those stay
+with the shop.
+
+4. No warranty
+
+Backroom is offered as it is. It is written so that it does not modify the
+shop .DBF. Keep your own backup. The publisher is not liable for lost
+profits or lost data.
+
+5. The publisher
+
+The publisher is Chloe Stratton. The public project is:
+
+https://github.com/RetroNerdGirl53/backroom
